@@ -91,30 +91,6 @@ const CONFIG = {
     revealTargets.forEach((el) => { el.classList.add("reveal"); ro.observe(el); });
   }
 
-  /* ---------- Whitelist niche filter ---------- */
-  const filters = $$(".filter");
-  const cards = $$("#creator-grid .creator");
-  const status = $("#filter-status");
-  filters.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const f = btn.dataset.filter;
-      filters.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("is-active", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
-      let shown = 0;
-      cards.forEach((c) => {
-        const show = f === "all" || c.dataset.niche === f;
-        c.hidden = !show;
-        if (show) shown++;
-      });
-      const label = btn.textContent.trim();
-      status.textContent = "Showing " + shown + " sample profile" + (shown === 1 ? "" : "s") +
-        (f === "all" ? "" : " in " + label) + ". Names and details are anonymised examples.";
-    });
-  });
-
   /* ---------- Social links ---------- */
   let anySocial = false;
   $$("[data-social]").forEach((a) => {
