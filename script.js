@@ -70,14 +70,18 @@ const CONFIG = {
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
-        navLinks.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === "#" + en.target.id));
+        navLinks.forEach((a) => {
+          const on = a.getAttribute("href") === "#" + en.target.id;
+          a.classList.toggle("is-current", on);
+          if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+        });
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
     sections.forEach((s) => spy.observe(s));
   }
 
   /* ---------- Reveal on scroll ---------- */
-  const revealTargets = $$(".section-head, .brand-strip, .campaign, .campaigns__note, .service, .pillar, .wl-preview, .step, .panel");
+  const revealTargets = $$(".campaign");
   if (!reduceMotion && "IntersectionObserver" in window) {
     const ro = new IntersectionObserver((entries, obs) => {
       entries.forEach((en) => {
@@ -86,72 +90,6 @@ const CONFIG = {
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     revealTargets.forEach((el) => { el.classList.add("reveal"); ro.observe(el); });
   }
-
-  /* ---------- Motion polish: stagger, hero, count-up, tilt ---------- */
-  (function motion() {
-    if (reduceMotion) return;
-
-    // Stagger siblings that share a parent (max 5 steps), and drop the delay once revealed so hovers stay snappy.
-    const groups = new Map();
-    $$(".reveal").forEach((el) => {
-      const list = groups.get(el.parentElement) || [];
-      list.push(el); groups.set(el.parentElement, list);
-    });
-    groups.forEach((list) => list.forEach((el, i) => {
-      const d = Math.min(i, 5) * 70;
-      el.style.setProperty("--d", d + "ms");
-      el.addEventListener("transitionend", function done(e) {
-        if (e.target !== el || e.propertyName !== "opacity" || !el.classList.contains("is-visible")) return;
-        el.classList.add("is-done"); el.removeEventListener("transitionend", done);
-      });
-    }));
-
-    // Pause ambient hero animation when the hero is off-screen.
-    const hero = $(".hero");
-    if (hero && "IntersectionObserver" in window) {
-      new IntersectionObserver((es) => es.forEach((e) => hero.classList.toggle("is-off", !e.isIntersecting))).observe(hero);
-    }
-
-    // Count-up for numeric figures; the original text is always restored at the end.
-    const re = /^(~?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)([KM]?)$/;
-    const counters = $$(".stats dd").map((el) => ({ el, txt: el.textContent.trim() })).filter((c) => re.test(c.txt));
-    if (counters.length && "IntersectionObserver" in window) {
-      const run = ({ el, txt }) => {
-        const [, pre, num, suf] = re.exec(txt);
-        const comma = num.indexOf(",") > -1, dec = (num.split(".")[1] || "").length;
-        const end = parseFloat(num.replace(/,/g, "")), t0 = performance.now(), dur = 1100;
-        const fmt = (v) => pre + (comma ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec)) + suf;
-        (function tick(now) {
-          const p = Math.min((now - t0) / dur, 1), v = end * (1 - Math.pow(1 - p, 3));
-          el.textContent = p < 1 ? fmt(v) : txt;
-          if (p < 1) requestAnimationFrame(tick);
-        })(t0);
-      };
-      const co = new IntersectionObserver((es, obs) => es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        obs.unobserve(e.target);
-        counters.filter((c) => e.target.contains(c.el)).forEach(run);
-      }), { threshold: 0.6 });
-      new Set(counters.map((c) => c.el.closest(".stats"))).forEach((s) => co.observe(s));
-    }
-
-    // Hero card tilt (mouse only, desktop).
-    const vis = $(".hero__visual");
-    if (vis && window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 960px)").matches) {
-      let raf = 0;
-      vis.addEventListener("pointermove", (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const r = vis.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-          vis.style.setProperty("--ty", (x * 6).toFixed(2) + "deg");
-          vis.style.setProperty("--tx", (-y * 5).toFixed(2) + "deg");
-        });
-      });
-      vis.addEventListener("pointerleave", () => { vis.style.setProperty("--ty", "0deg"); vis.style.setProperty("--tx", "0deg"); });
-    }
-  })();
 
   /* ---------- Whitelist niche filter ---------- */
   const filters = $$(".filter");
@@ -238,7 +176,7 @@ const CONFIG = {
     const alt = $("[data-alt-contact]", form);
     if (alt) {
       let html = 'Or email <a href="mailto:' + esc(CONFIG.contactEmail) + '">' + esc(CONFIG.contactEmail) + "</a>";
-      if (CONFIG.whatsappUrl) html += ' · <a href="' + esc(CONFIG.whatsappUrl) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>';
+      if (CONFIG.whatsappUrl) html += ', <a href="' + esc(CONFIG.whatsappUrl) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>';
       alt.innerHTML = html;
     }
 
@@ -290,11 +228,11 @@ const CONFIG = {
           if (out.success === false || out.success === "false") throw new Error(out.message || "rejected");
           form.classList.add("is-sent");
           setStatus(statusBox, kind === "brand"
-            ? "<strong>Brief received.</strong>Thanks. We'll review it and reply to " + esc(data.email) + "."
-            : "<strong>Application received.</strong>Thanks. We'll review your channel and get back to you at " + esc(data.email) + ".", false);
+            ? "<strong>Brief received.</strong>Thanks. We’ll review it and reply to " + esc(data.email) + "."
+            : "<strong>Application received.</strong>Thanks. We’ll review your channel and get back to you at " + esc(data.email) + ".", false);
           statusBox.focus();
         } catch (_) {
-          setStatus(statusBox, "<strong>That didn't send.</strong>Please try again, or email us at <a href=\"" + esc(mailto) + "\">" + esc(CONFIG.contactEmail) + "</a>.", true);
+          setStatus(statusBox, "<strong>That didn’t send.</strong>Please try again, or email us at <a href=\"" + esc(mailto) + "\">" + esc(CONFIG.contactEmail) + "</a>.", true);
         } finally {
           submitBtn.disabled = false;
           submitBtn.innerHTML = original;
