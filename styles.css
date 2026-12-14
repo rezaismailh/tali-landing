@@ -613,9 +613,19 @@ ul, ol { list-style: none; }
 .campaign--wide .campaign__body { padding-top: 24px; }
 .campaign__via { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--accent-line); border-radius: 999px; color: var(--accent); letter-spacing: 0.06em; }
 @media (min-width: 960px) {
-  .campaign--wide .campaign__body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 40px; align-items: center; padding: 32px 40px; }
+  .campaign--wide { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .campaign--wide .campaign__media { border-bottom: 0; border-right: 1px solid var(--line); padding: 28px; }
+  .campaign--wide .campaign__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 32px 40px; }
   .campaign--wide .campaign__cat, .campaign--wide .campaign__brand, .campaign--wide .campaign__desc { grid-column: 1; }
-  .campaign--wide .stats, .campaign--wide .campaign__platforms { grid-column: 2; }
-  .campaign--wide .stats { grid-row: 1 / span 3; margin-top: 0; }
-  .campaign--wide .campaign__platforms { margin-top: 12px; }
+}
+
+/* Hollyland: six real post covers */
+.campaign__media--six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.campaign__media--six .shot--portrait { aspect-ratio: 9 / 16; }
+.shot__link { display: block; width: 100%; height: 100%; }
+@media (min-width: 640px) {
+  .campaign__media--six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (hover: hover) {
+  .shot__link:hover img { transform: scale(1.035); }
 }
