@@ -512,3 +512,98 @@ ul, ol { list-style: none; }
 .contact-social .footer__label { margin-bottom: 0; }
 .contact-social .social-icons { margin-top: 0; }
 .footer__handle-fallback[hidden] { display: none; }
+
+/* ======================= Motion polish (v4) =======================
+   Transform/opacity only. Everything is gated on the .js class and
+   prefers-reduced-motion: no-preference, so content is always visible
+   without JS or with reduced motion. */
+
+/* Buttons: lift + sheen */
+.btn { position: relative; overflow: hidden; }
+.btn--primary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%);
+  transform: translateX(-130%);
+}
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn--primary:hover::after { transform: translateX(130%); transition: transform .7s var(--ease); }
+}
+
+/* Nav: Volt underline on links, logo settles on scroll, scroll progress */
+.nav__links a { position: relative; }
+.nav__links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform .25s var(--ease);
+}
+.nav__links a:hover::after, .nav__links a.is-current::after { transform: scaleX(1); }
+.nav .logo-slot img { transform-origin: left center; transition: transform .25s var(--ease); }
+.nav.is-scrolled .logo-slot img { transform: scale(0.9); }
+.nav::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .nav::after { animation: scroll-progress linear both; animation-timeline: scroll(root); }
+}
+@keyframes scroll-progress { to { transform: scaleX(1); } }
+
+/* Social icons: lift */
+@media (hover: hover) {
+  .social-icon:hover { transform: translateY(-2px); }
+}
+.social-icon { transition: color .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), transform .18s var(--ease); }
+
+/* Campaign cards: lift + image zoom */
+.shot img { transition: transform .5s var(--ease); }
+@media (hover: hover) {
+  .campaign:hover .shot img { transform: scale(1.035); }
+  .js .campaign.reveal.is-done:hover { transform: translateY(-4px); border-color: var(--accent-line); }
+}
+
+/* Hero tilt (fine pointers only, set by JS) */
+.hero__visual { perspective: 1100px; }
+.mock--front { transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .25s var(--ease); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Staggered reveal: --d is set per sibling by script.js */
+  .js .reveal { transform: translateY(18px); transition: opacity .65s var(--ease) var(--d, 0ms), transform .65s var(--ease) var(--d, 0ms); }
+  .js .reveal.is-visible { opacity: 1; transform: none; }
+  .js .reveal.is-done {
+    transition: opacity .25s var(--ease), transform .25s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .js .brand-strip.reveal .brand { opacity: 0; transform: translateY(10px); }
+  .js .brand-strip.reveal.is-visible .brand {
+    opacity: 1; transform: none;
+    transition: opacity .5s var(--ease) calc(var(--n, 0) * 70ms + 120ms), transform .5s var(--ease) calc(var(--n, 0) * 70ms + 120ms), color .2s var(--ease), background-color .2s var(--ease);
+  }
+  .brand-strip .brand:nth-child(2) { --n: 1; } .brand-strip .brand:nth-child(3) { --n: 2; }
+  .brand-strip .brand:nth-child(4) { --n: 3; } .brand-strip .brand:nth-child(5) { --n: 4; }
+
+  /* Hero entrance (text keeps opacity 1 so LCP is not delayed) */
+  .js .hero__title { animation: rise .8s var(--ease) both; }
+  .js .hero__copy > .eyebrow { animation: fade .6s var(--ease) both; }
+  .js .hero__sub { animation: fade .7s .12s var(--ease) both; }
+  .js .hero__actions { animation: fade .7s .2s var(--ease) both; }
+  .js .hero__meta { animation: fade .7s .3s var(--ease) both; }
+  .js .hero__title .accent { animation: light-up 1s .2s var(--ease) both; }
+  .js .hero__visual { animation: rise-lg 1s .25s var(--ease) both; }
+  .mock--float { animation: bob 7s 1.5s ease-in-out infinite; }
+  .hero__grid-bg::after { animation: drift 16s ease-in-out infinite alternate; }
+  .hero.is-off .mock--float, .hero.is-off .hero__grid-bg::after { animation-play-state: paused; }
+}
+@keyframes rise { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes rise-lg { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes light-up { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); opacity: .75; } to { transform: translate3d(-6%, 8%, 0) scale(1.12); opacity: 1; } }
+.stats dd { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav::after, .btn--primary::after { display: none; }
+  .btn:hover, .campaign:hover .shot img, .social-icon:hover, .nav.is-scrolled .logo-slot img { transform: none !important; }
+  .mock--front { transform: none !important; }
+  .js .hero__title, .js .hero__title .accent, .js .hero__copy > *, .js .hero__visual, .mock--float, .hero__grid-bg::after { animation: none !important; }
+}
