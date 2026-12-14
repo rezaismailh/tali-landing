@@ -28,9 +28,9 @@ const CONFIG = {
   social: {
     // Fill in the profile URLs. Empty links stay hidden in the footer.
     x: "",          // e.g. "https://x.com/talinetwork"
-    threads: "",    // e.g. "https://www.threads.net/@talinetwork"
-    instagram: "",  // e.g. "https://www.instagram.com/talinetwork"
-    linkedin: ""
+    threads: "https://www.threads.net/@talinetwork",    // e.g. "https://www.threads.net/@talinetwork"
+    instagram: "https://www.instagram.com/talinetwork/",  // e.g. "https://www.instagram.com/talinetwork"
+    linkedin: "https://www.linkedin.com/company/talinetwork/"
   }
 };
 
