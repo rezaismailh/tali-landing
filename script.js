@@ -27,7 +27,7 @@ const CONFIG = {
   whatsappUrl: "",
   social: {
     // Fill in the profile URLs. Empty links stay hidden in the footer.
-    x: "",          // e.g. "https://x.com/talinetwork"
+    x: "https://x.com/talinetwork",          // e.g. "https://x.com/talinetwork"
     threads: "https://www.threads.net/@talinetwork",    // e.g. "https://www.threads.net/@talinetwork"
     instagram: "https://www.instagram.com/talinetwork/",  // e.g. "https://www.instagram.com/talinetwork"
     linkedin: "https://www.linkedin.com/company/talinetwork/"
