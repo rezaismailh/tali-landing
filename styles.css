@@ -629,3 +629,8 @@ ul, ol { list-style: none; }
 @media (hover: hover) {
   .shot__link:hover img { transform: scale(1.035); }
 }
+
+/* Kimé: seven post covers (2 existing + 5 added 14 Dec 2026) */
+.campaign__media--kime { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.campaign__media--kime .shot--portrait { aspect-ratio: 3 / 4; grid-column: span 2; }
+.campaign__media--kime .shot--portrait:nth-child(7) { grid-column: 3 / span 2; }
