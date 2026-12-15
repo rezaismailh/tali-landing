@@ -536,3 +536,11 @@ ul, ol { list-style: none; }
   .niche:nth-child(even) .niche__art { order: 2; }
   .niche:nth-child(even) .niche__text { justify-self: end; }
 }
+
+/* ---------- Hero illustration (replaces the sample whitelist card) ---------- */
+.hero__art { display: grid; place-items: center; }
+.hero__art svg { width: 100%; max-width: 520px; height: auto; }
+.il-panel2 { fill: var(--surface); stroke: var(--line-strong); stroke-width: 2; }
+@media (max-width: 959px) {
+  .hero__art svg { max-width: 400px; }
+}
