@@ -25,6 +25,12 @@
   size-adjust: 110%;
 }
 @font-face {
+  font-family: "Syne Brand Fallback";
+  src: local("Arial Bold");
+  font-weight: 680;
+  size-adjust: 114.5%;
+}
+@font-face {
   font-family: "Albert Sans Fallback";
   src: local("Arial");
   font-weight: 100 500;
@@ -210,7 +216,7 @@ a:active { text-decoration-thickness: 2px; }
   margin-top: 24px;
 }
 .brand {
-  font: 680 clamp(18px, 2.1vw, 30px)/1.2 var(--display);
+  font: 680 clamp(18px, 2.1vw, 30px)/1.2 "Syne", "Syne Brand Fallback", Arial, sans-serif;
   letter-spacing: -.03em;
   white-space: nowrap;
 }
@@ -236,7 +242,11 @@ a:active { text-decoration-thickness: 2px; }
   .hero__art { max-width: none; }
   .hero__sub { max-width: min(94%, 54ch); margin-top: 38px; }
   .hero__actions { margin-top: 34px; }
-  .brand-strip { justify-content: space-around; flex-wrap: nowrap; }
+  .brand-strip {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr .7fr 1.1fr .6fr;
+    text-align: center;
+  }
 }
 @media (min-width: 880px) and (max-width: 1023px) {
   .hero__actions .btn { padding-inline: 14px; font-size: 15px; }
